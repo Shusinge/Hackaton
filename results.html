@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passenger Detection Results</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI'; }
+        body { background: #f5f7fa; }
+        
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .result-title {
+            color: #2c3e50;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .result-subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+        
+        .passenger-count {
+            font-size: 100px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 20px 0;
+        }
+        
+        .passenger-label {
+            font-size: 24px;
+            color: #7f8c8d;
+            margin-bottom: 40px;
+        }
+        
+        .images-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .images-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .image-box h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .result-image {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .info-box {
+            background: #e8f4fc;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        
+        .timestamp {
+            color: #95a5a6;
+            font-size: 14px;
+            margin: 20px 0;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #2c3e50;
+            color: white;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            transition: all 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo">
+            <span>🚌</span>
+            <span>Detection results</span>
+        </div>
+        <div style="color: #2c3e50;">
+            {{ user_name }} | 
+            <a href="/logout" style="color: #e74c3c; text-decoration: none; margin-left: 10px;">
+                Logout
+            </a>
+        </div>
+    </nav>
+    
+    <!-- CONTENT -->
+    <div class="container">
+        <div class="result-card">
+            <h1 class="result-title">🎯Passenger counting result</h1>
+            <p class="result-subtitle">The system has analyzed your photo</p>
+            
+            <!-- PASSENGER COUNT -->
+            <div class="passenger-count">
+                {% if result and result.person_count %}
+                    {{ result.person_count }}
+                {% else %}
+                    0
+                {% endif %}
+            </div>
+            <div class="passenger-label">Passenger Detected</div>
+            
+            <!-- IMAGES -->
+            <div class="images-container">
+                <div class="image-box">
+                    <h3>📷 Original Image</h3>
+                    {% if result and result.filename %}
+                    <img src="{{ url_for('static', filename='uploads/' + result.filename) }}" 
+                         class="result-image" alt="Foto Asli">
+                    {% endif %}
+                </div>
+                
+                <div class="image-box">
+                    <h3>🔍 Image Detected</h3>
+                    {% if detected_image %}
+                    <img src="{{ url_for('static', filename=detected_image) }}" 
+                         class="result-image" alt="Hasil Deteksi">
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- INFO -->
+            <div class="info-box">
+                <p style="color: #2c3e50; margin-bottom: 10px;">
+                    {% if result and result.person_count > 0 %}
+                        ✅ Successfully detected <strong>{{ result.person_count }}</strong> passengers
+                    {% else %}
+                        ⚠️ No passengers detected
+                    {% endif %}
+                </p>
+                {% if result and result.detection_method %}
+                <p style="color: #7f8c8d; font-size: 14px;">
+                    Method: {{ result.detection_method }}
+                </p>
+                {% endif %}
+            </div>
+            
+            <!-- TIMESTAMP -->
+            <div class="timestamp">
+                processed on {% if result %}{{ result.upload_time.strftime('%d %B %Y %H:%M:%S') }}{% endif %}
+            </div>
+            
+            <!-- BUTTONS -->
+            <div class="action-buttons">
+                <a href="/upload" class="btn btn-primary">
+                    📤 Upload new Image
+                </a>
+                <a href="/dashboard" class="btn btn-secondary">
+                    📊 Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
